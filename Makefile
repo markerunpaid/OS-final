@@ -1,0 +1,55 @@
+CXX      = g++
+CXXFLAGS = -std=c++17 -Wall -Wextra -g \
+           -I. \
+           -Icommon -Igraph -Iauth -Iregistry \
+           -Ischeduler -Iipc -Idispatcher \
+           -Iservices -Iusers -Istorage
+
+# ── Source files ──────────────────────────────
+SRCS = main.cpp \
+       common/utils.cpp \
+       common/serializer.cpp \
+       common/command.cpp \
+       graph/graph_manager.cpp \
+       auth/permission_manager.cpp \
+       registry/service_registry.cpp \
+       scheduler/scheduler.cpp \
+       ipc/pipe_channel.cpp \
+       dispatcher/dispatcher.cpp \
+       services/service_node.cpp \
+       services/factorial_service.cpp \
+       services/fibonacci_service.cpp \
+       services/prime_service.cpp \
+       users/user_node.cpp \
+       storage/logger.cpp
+
+OBJS = $(SRCS:.cpp=.o)
+TARGET = platform
+
+# ── Build rules ───────────────────────────────
+all: $(TARGET)
+
+$(TARGET): $(OBJS)
+	$(CXX) $(CXXFLAGS) -o $@ $^
+
+%.o: %.cpp
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+# ── Utility targets ───────────────────────────
+clean:
+	find . -name "*.o" -delete
+	rm -f $(TARGET) platform.log
+
+run: $(TARGET)
+	./$(TARGET)
+
+# Phase 1 smoke test: build only protocol + IPC,
+# then run a minimal two-process pipe test.
+test_ipc:
+	$(CXX) $(CXXFLAGS) \
+	    common/utils.cpp common/serializer.cpp \
+	    ipc/pipe_channel.cpp \
+	    scripts/test_ipc.cpp \
+	    -o test_ipc && ./test_ipc
+
+.PHONY: all clean run test_ipc
