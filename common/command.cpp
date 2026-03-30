@@ -7,19 +7,47 @@ Command Command::parse(const std::string& input) {
     cmd.raw_text = input;
     cmd.valid    = false;
 
-    // TODO:
-    // 1. Trim whitespace from input.
-    // 2. Check input starts with '/'. If not, set valid=false and return.
-    // 3. Strip the leading '/'.
-    // 4. Tokenise on spaces: first token → cmd.name (lowercase),
-    //    remaining tokens → cmd.args.
-    // 5. If cmd.name is empty after stripping, set valid=false and return.
-    // 6. Otherwise set valid=true.
+    const std::string trimmed = Utils::trim(input);
+    if (trimmed.empty() || trimmed[0] != '/') {
+        return cmd;  //false command
+    }
+
+    const std::string body = Utils::trim(trimmed.substr(1));
+    if (body.empty()) {
+        return cmd; //false
+    }
+
+    //iss is just like cin, it the input is replaced by a value that we pass to it
+    std::istringstream iss(body);
+    std::string token;
+    if (!(iss >> token)) {
+        return cmd;
+    }
+
+    cmd.name = Utils::to_lower(token);
+
+    //word by word into args(vector of strings)
+    while (iss >> token) {
+        cmd.args.push_back(token);
+    }
+
+    cmd.valid = !cmd.name.empty();
 
     return cmd;
 }
 
 std::string Command::to_log_string() const {
-    // TODO: return e.g. "factorial(5)" or "INVALID(raw_text)"
-    return "";
+    if (!valid) {
+        return "INVALID(" + raw_text + ")";
+    }
+
+    std::string out = name + "(";
+    for (size_t i = 0; i < args.size(); ++i) {
+        if (i > 0) {
+            out += ",";
+        }
+        out += args[i];
+    }
+    out += ")";
+    return out;
 }

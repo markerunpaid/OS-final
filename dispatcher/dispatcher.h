@@ -22,7 +22,7 @@
 #include "../registry/service_registry.h"
 #include "../scheduler/scheduler.h"
 #include "../ipc/pipe_channel.h"
-#include "../common/command.h"
+#include "../common/command.h"  //parsing
 #include "../common/task.h"
 #include "../common/message.h"
 #include "../storage/logger.h"
@@ -96,8 +96,10 @@ public:
     void submit_task(const Task& task);
 
     // Step 6: pop from scheduler and send to service.
-    // Call in a loop — dispatches ONE task per call.
-    void dispatch_next_task(int service_id);
+    // With per-service queues, automatically picks a service that has pending tasks
+    // and sends it the next task. Returns true if a task was dispatched, false if
+    // no service has pending work.
+    bool dispatch_next_task();
 
     // ── Result handling ──────────────────────
     // Called when a service sends back a RESULT message.

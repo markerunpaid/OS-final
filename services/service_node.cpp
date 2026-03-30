@@ -20,39 +20,56 @@ void ServiceNode::start() {
             break;
         }
 
-        // TODO:
-        // 1. Log receipt: "[Service X] Got task Y: command(args)"
-        // 2. Call execute_task(task) inside a try/catch.
-        // 3. On success: send_result(task, result_string)
-        // 4. On std::exception: send_error(task, e.what())
+        std::cout << "[Service " << service_id << "] Got task "
+                  << task.task_id << " cmd=" << task.command_name << "\n";
+
+        try {
+            const std::string result = execute_task(task);
+            send_result(task, result);
+        } catch (const std::exception& ex) {
+            send_error(task, ex.what());
+        }
     }
 }
 
 bool ServiceNode::listen_for_tasks(Task& out_task) {
-    // TODO:
-    // 1. Call channel->receive_message(msg). Return false on failure.
-    // 2. Deserialize the task: out_task = Serializer::deserialize_task(msg.payload)
-    // 3. Return true.
-    return false;
+    Message msg;
+    if (!channel->receive_message(msg)) {
+        return false;
+    }
+
+    if (msg.type != MessageType::TASK) {
+        return false;
+    }
+
+    out_task = Serializer::deserialize_task(msg.payload);
+    return true;
 }
 
 void ServiceNode::send_result(const Task& task, const std::string& result) {
-    // TODO:
-    // Build a RESULT Message:
-    //   from_id  = service_id
-    //   to_id    = NodeID::DISPATCHER (0)
-    //   type     = MessageType::RESULT
-    //   payload  = std::to_string(task.task_id) + "|"
-    //            + std::to_string(task.sender_user_id) + "|"
-    //            + result
-    //   timestamp = Utils::now_ms()
-    // Then: channel->send_message(msg)
+    Message msg;
+    msg.message_id = Utils::next_id();
+    msg.from_id = service_id;
+    msg.to_id = NodeID::DISPATCHER;
+    msg.type = MessageType::RESULT;
+    msg.payload = std::to_string(task.task_id) + "|"
+                + std::to_string(task.sender_user_id) + "|"
+                + result;
+    msg.timestamp = Utils::now_ms();
+    channel->send_message(msg);
 }
 
 void ServiceNode::send_error(const Task& task, const std::string& error_msg) {
-    // TODO: same structure as send_result but:
-    //   type    = MessageType::ERROR
-    //   payload = task_id|user_id|error_msg
+    Message msg;
+    msg.message_id = Utils::next_id();
+    msg.from_id = service_id;
+    msg.to_id = NodeID::DISPATCHER;
+    msg.type = MessageType::ERROR;
+    msg.payload = std::to_string(task.task_id) + "|"
+                + std::to_string(task.sender_user_id) + "|"
+                + error_msg;
+    msg.timestamp = Utils::now_ms();
+    channel->send_message(msg);
 }
 
 void ServiceNode::stop() {
