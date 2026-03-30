@@ -22,6 +22,9 @@ private:
     std::unordered_map<int, std::queue<Task>> task_queue;
     // Phase 2: replace each std::queue<Task> with:
     // std::priority_queue<Task, std::vector<Task>, TaskComparator>
+    
+    // Track last served service for round-robin fairness
+    int last_served_service_id = -1;
 
 public:
     // Add a task to the queue for its target service.
@@ -48,8 +51,9 @@ public:
     int size_total() const;
 
     // Get the ID of a service that has pending tasks (any service).
+    // Uses round-robin to cycle through services fairly.
     // Returns -1 if all queues are empty.
-    int next_service_with_tasks() const;
+    int next_service_with_tasks();
 
     // Snapshot of all queued tasks (for logging/debug).
     // Does NOT modify the queues.

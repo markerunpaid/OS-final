@@ -52,4 +52,14 @@ test_ipc:
 	    scripts/test_ipc.cpp \
 	    -o test_ipc && ./test_ipc
 
-.PHONY: all clean run test_ipc
+test_day3:
+	$(CXX) $(CXXFLAGS) \
+	    common/utils.cpp common/serializer.cpp common/command.cpp \
+	    graph/graph_manager.cpp auth/permission_manager.cpp registry/service_registry.cpp \
+	    scheduler/scheduler.cpp ipc/pipe_channel.cpp dispatcher/dispatcher.cpp \
+	    services/service_node.cpp services/factorial_service.cpp \
+	    services/fibonacci_service.cpp services/prime_service.cpp \
+	    storage/logger.cpp scripts/test_day3_pipeline.cpp \
+	    -o test_day3 && ./test_day3
+
+.PHONY: all clean run test_ipc test_day3

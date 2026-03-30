@@ -37,11 +37,11 @@ private:
 
     // ── IPC channels ─────────────────────────
     // One channel per user process.
-    // Key: user_id, Value: channel to that user.
+    // Key: user_id, Value: channel to that user.   (user & dispatcher)
     std::unordered_map<int, PipeChannel*> user_channels;
 
     // One channel per service process.
-    // Key: service_id, Value: channel to that service.
+    // Key: service_id, Value: channel to that service. (service & dispatcher)
     std::unordered_map<int, PipeChannel*> service_channels;
 
     // ── Internal helpers ─────────────────────

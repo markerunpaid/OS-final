@@ -55,15 +55,38 @@ int Scheduler::size_total() const {
     return total;
 }
 
-int Scheduler::next_service_with_tasks() const {
-    // Return the ID of any service that has pending tasks
+int Scheduler::next_service_with_tasks() {
+    // Round-robin: find next service after last_served_service_id
+    // If no service found in forward pass, wrap to beginning
     // Return -1 if all queues are empty
+    
+    if (task_queue.empty()) {
+        return -1;
+    }
+    
+    // Try to find a service with tasks, starting after last_served_service_id
+    std::vector<int> service_ids;
     for (const auto& pair : task_queue) {
         if (!pair.second.empty()) {
-            return pair.first;
+            service_ids.push_back(pair.first);
         }
     }
-    return -1;
+    
+    if (service_ids.empty()) {
+        return -1;  // No service has tasks
+    }
+    
+    // Find position of last_served_service_id in the list
+    int start_idx = 0;
+    for (size_t i = 0; i < service_ids.size(); ++i) {
+        if (service_ids[i] == last_served_service_id) {
+            start_idx = (i + 1) % service_ids.size();
+            break;
+        }
+    }
+    
+    last_served_service_id = service_ids[start_idx];
+    return last_served_service_id;
 }
 
 //returns the most recent tasks of all the queues

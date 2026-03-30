@@ -72,14 +72,15 @@ void Dispatcher::send_error_to_user(int user_id, const std::string& error_msg) {
 void Dispatcher::start() {
     while (true) {
         fd_set readfds;
-        FD_ZERO(&readfds);
+        FD_ZERO(&readfds);  //intitialize empty set
 
+        //dipatcher takes all the read file descriptors from user and services (to see if anyone has any message)
         int maxfd = -1;
         for (const auto& [_, ch] : user_channels) {
             if (ch != nullptr && ch->is_open()) {
                 const int fd = ch->get_read_fd();
                 if (fd >= 0) {
-                    FD_SET(fd, &readfds);
+                    FD_SET(fd, &readfds);   //put fd into set
                     maxfd = std::max(maxfd, fd);
                 }
             }
@@ -99,6 +100,7 @@ void Dispatcher::start() {
             break;
         }
 
+        //select(nfds, read fd, write fd, except fd, timeout)
         const int rc = select(maxfd + 1, &readfds, nullptr, nullptr, nullptr);
         if (rc < 0) {
             if (errno == EINTR) {
@@ -118,6 +120,7 @@ void Dispatcher::start() {
                 continue;
             }
 
+            //open till here, got closed here, or error,EOF
             Message msg;
             if (!ch->receive_message(msg)) {
                 disconnected_users.push_back(user_id);
@@ -169,6 +172,8 @@ void Dispatcher::receive_message(const Message& msg) {
         case MessageType::COMMAND: {
             const Command cmd = parse_command(msg);
             std::string error;
+
+            /*user allowed this command, user to graph edge, service serving this command alive, service to graph exist*/
             if (!validate_command(msg.from_id, cmd, error)) {
                 send_error_to_user(msg.from_id, error);
                 return;
@@ -187,13 +192,13 @@ void Dispatcher::receive_message(const Message& msg) {
         case MessageType::RESULT:
             handle_result(msg);
             break;
-        case MessageType::ERROR:
+        case MessageType::ERROR:    //this is never reached in case of msg from user
             handle_error(msg);
             break;
         case MessageType::GRAPH_UPDATE:
             handle_graph_update(msg);
             break;
-        case MessageType::HEARTBEAT:
+        case MessageType::HEARTBEAT:    //only for services (whether a service is alive or not)
             registry.set_alive(msg.from_id, true);
             break;
         default:
@@ -222,6 +227,7 @@ bool Dispatcher::validate_command(int user_id, const Command& cmd,
         return false;
     }
 
+    //whether the user can access this command
     if (!permissions.can_execute(user_id, cmd.name)) {
         error_out = "Permission denied: " + cmd.name;
         Logger::log_auth(user_id, cmd.name, false);
@@ -229,18 +235,21 @@ bool Dispatcher::validate_command(int user_id, const Command& cmd,
     }
 
     const int svc = registry.find_service_for_command(cmd.name);
+    //no service
     if (svc == -1) {
         error_out = "Unknown command: " + cmd.name;
         Logger::log_auth(user_id, cmd.name, false);
         return false;
     }
 
+    //service present but not alive
     if (!registry.is_service_alive(svc)) {
         error_out = "Service unavailable: " + cmd.name;
         Logger::log_auth(user_id, cmd.name, false);
         return false;
     }
 
+    //no edge from dispatcher to service
     if (!graph.can_send(NodeID::DISPATCHER, svc)) {
         error_out = "No graph edge to service";
         Logger::log_auth(user_id, cmd.name, false);
@@ -421,6 +430,7 @@ void Dispatcher::handle_error(const Message& msg) {
     const int user_id = std::stoi(parts[1]);
     const std::string error = parts[2];
 
+    //report this error to user
     send_error_to_user(user_id, "task=" + std::to_string(task_id) + " " + error);
     Logger::log_error("Service " + std::to_string(msg.from_id)
                       + " failed task " + std::to_string(task_id)
@@ -428,9 +438,11 @@ void Dispatcher::handle_error(const Message& msg) {
 }
 
 void Dispatcher::handle_service_failure(int service_id) {
+    //this service is false
     registry.set_alive(service_id, false);
     Logger::log_error("Service " + std::to_string(service_id) + " failed");
 
+    //close channel of failed service
     auto it = service_channels.find(service_id);
     if (it != service_channels.end() && it->second != nullptr) {
         it->second->close_channel();
