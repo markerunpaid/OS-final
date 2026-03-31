@@ -1,0 +1,29 @@
+[2026-03-31 13:41:06.850] [EVENT] Logger initialized
+[2026-03-31 13:41:06.851] [EVENT] === IPC Execution Platform starting ===
+[2026-03-31 13:41:06.871] [EVENT] All processes forked. Dispatcher entering main loop.
+[2026-03-31 13:41:31.157] [AUTH] user=1 cmd=factorial ALLOWED
+[2026-03-31 13:41:31.160] [TASK] task_id=1 user=1 svc=100 cmd=factorial status=QUEUED
+[2026-03-31 13:41:31.172] [TASK] task_id=1 user=1 svc=100 cmd=factorial status=DISPATCHED
+[2026-03-31 13:41:31.185] [EVENT] Task 1 completed by service 100
+[2026-03-31 13:41:59.662] [AUTH] user=2 cmd=fibonacci ALLOWED
+[2026-03-31 13:41:59.665] [TASK] task_id=4 user=2 svc=101 cmd=fibonacci status=QUEUED
+[2026-03-31 13:41:59.679] [TASK] task_id=4 user=2 svc=101 cmd=fibonacci status=DISPATCHED
+[2026-03-31 13:41:59.693] [EVENT] Task 4 completed by service 101
+[2026-03-31 13:42:06.227] [AUTH] user=1 cmd= DENIED
+[2026-03-31 13:42:06.230] [ERROR] user=1 Malformed command: fibonacci 100
+[2026-03-31 13:42:39.637] [AUTH] user=2 cmd=prime ALLOWED
+[2026-03-31 13:42:39.640] [TASK] task_id=8 user=2 svc=102 cmd=prime status=QUEUED
+[2026-03-31 13:42:39.663] [TASK] task_id=8 user=2 svc=102 cmd=prime status=DISPATCHED
+[2026-03-31 13:42:39.681] [EVENT] Task 8 completed by service 102
+[2026-03-31 13:42:45.517] [AUTH] user=1 cmd=prime ALLOWED
+[2026-03-31 13:42:45.522] [TASK] task_id=11 user=1 svc=102 cmd=prime status=QUEUED
+[2026-03-31 13:42:45.539] [TASK] task_id=11 user=1 svc=102 cmd=prime status=DISPATCHED
+[2026-03-31 13:42:45.557] [EVENT] Task 11 completed by service 102
+[2026-03-31 13:42:51.453] [AUTH] user=2 cmd= DENIED
+[2026-03-31 13:42:51.455] [ERROR] user=2 Malformed command: bhosdk
+[2026-03-31 13:43:02.491] [AUTH] user=2 cmd=factorial DENIED
+[2026-03-31 13:43:02.494] [ERROR] user=2 Permission denied: factorial
+[2026-03-31 13:43:17.677] [AUTH] user=2 cmd=prime ALLOWED
+[2026-03-31 13:43:17.680] [TASK] task_id=16 user=2 svc=102 cmd=prime status=QUEUED
+[2026-03-31 13:43:17.698] [TASK] task_id=16 user=2 svc=102 cmd=prime status=DISPATCHED
+[2026-03-31 13:43:17.718] [EVENT] Task 16 completed by service 102
