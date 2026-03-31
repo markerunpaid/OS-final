@@ -29,13 +29,14 @@
 #include <sys/wait.h>
 #include <iostream>
 #include <cstdlib>
+#include <vector>
 
 #include "dispatcher/dispatcher.h"
 #include "services/factorial_service.h"
 #include "services/fibonacci_service.h"
 #include "services/prime_service.h"
-#include "users/user_node.h"
 #include "ipc/pipe_channel.h"
+#include "ipc/fifo_user_channel.h"
 #include "storage/logger.h"
 
 // ── Helper: fork a service process ───────────
@@ -80,32 +81,6 @@ pid_t fork_service(int service_id,
     return pid;
 }
 
-// ── Helper: fork a user process ──────────────
-pid_t fork_user(int user_id,
-                int child_to_disp[2],
-                int disp_to_child[2],
-                bool is_admin = false) {
-    pid_t pid = fork();
-    if (pid < 0) {
-        perror("fork user");
-        exit(1);
-    }
-    if (pid == 0) {
-        // ── Child (user) process ─────────────
-        close(child_to_disp[0]);
-        close(disp_to_child[1]);
-
-        PipeChannel* ch = new PipeChannel(disp_to_child[0],
-                                          child_to_disp[1]);
-        UserNode user(user_id, ch, is_admin);
-        user.start();
-
-        delete ch;
-        exit(0);
-    }
-    return pid;
-}
-
 int main() {
     Logger::set_log_file("platform.log");
     Logger::log_event("=== IPC Execution Platform starting ===");
@@ -132,16 +107,6 @@ int main() {
     pipe(prime_to_disp);
     pipe(disp_to_prime);
 
-    // User 1 — admin (id=1)
-    int u1_to_disp[2], disp_to_u1[2];
-    pipe(u1_to_disp);
-    pipe(disp_to_u1);
-
-    // User 2 (id=2)
-    int u2_to_disp[2], disp_to_u2[2];
-    pipe(u2_to_disp);
-    pipe(disp_to_u2);
-
     // ─────────────────────────────────────────
     //  STEP 2: Fork all children BEFORE the
     //  dispatcher touches any fd.
@@ -150,9 +115,6 @@ int main() {
     pid_t pid_fact  = fork_service<FactorialService>(100, fact_to_disp,  disp_to_fact);
     pid_t pid_fib   = fork_service<FibonacciService>(101, fib_to_disp,   disp_to_fib);
     pid_t pid_prime = fork_service<PrimeService>    (102, prime_to_disp, disp_to_prime);
-
-    pid_t pid_u1 = fork_user(1, u1_to_disp, disp_to_u1, /*admin=*/true);
-    pid_t pid_u2 = fork_user(2, u2_to_disp, disp_to_u2, /*admin=*/false);
 
     // ─────────────────────────────────────────
     //  STEP 3: Parent (dispatcher) — close
@@ -168,16 +130,9 @@ int main() {
     // Prime
     close(prime_to_disp[1]);
     close(disp_to_prime[0]);
-    // User 1
-    close(u1_to_disp[1]);
-    close(disp_to_u1[0]);
-    // User 2
-    close(u2_to_disp[1]);
-    close(disp_to_u2[0]);
-
     // ─────────────────────────────────────────
     //  STEP 4: Build PipeChannels for the
-    //  dispatcher side of each connection.
+    //  dispatcher side of each service connection.
     // ─────────────────────────────────────────
 
     // Services
@@ -188,14 +143,31 @@ int main() {
     dispatcher.add_service_channel(102,
         new PipeChannel(prime_to_disp[0], disp_to_prime[1]));
 
-    // Users
-    dispatcher.add_user_channel(1,
-        new PipeChannel(u1_to_disp[0], disp_to_u1[1]));
-    dispatcher.add_user_channel(2,
-        new PipeChannel(u2_to_disp[0], disp_to_u2[1]));
+    // ─────────────────────────────────────────
+    //  STEP 5: Prepare external user IPC (FIFO).
+    //  Users are separate processes launched from
+    //  their own terminals via user_client.
+    // ─────────────────────────────────────────
+
+    const std::vector<int> user_ids = {1, 2};
+    if (!FifoUserChannel::ensure_fifos(user_ids)) {
+        Logger::log_error("Failed to prepare FIFO endpoints for users");
+        return 1;
+    }
+
+    std::cout << "[Main] Waiting for user clients to connect...\n";
+    for (int user_id : user_ids) {
+        PipeChannel* user_ch = FifoUserChannel::open_dispatcher_channel(user_id);
+        if (user_ch == nullptr) {
+            Logger::log_error("Failed to open FIFO channel for user " + std::to_string(user_id));
+            return 1;
+        }
+        dispatcher.add_user_channel(user_id, user_ch);
+        std::cout << "[Main] User " << user_id << " connected\n";
+    }
 
     // ─────────────────────────────────────────
-    //  STEP 5: Seed graph edges.
+    //  STEP 6: Seed graph edges.
     //
     //  Allowed communication paths:
     //    user1 (1)  → dispatcher (0)
@@ -220,7 +192,7 @@ int main() {
     });
 
     // ─────────────────────────────────────────
-    //  STEP 6: Seed permissions.
+    //  STEP 7: Seed permissions.
     //
     //  user1 (admin): all commands
     //  user2        : fibonacci and prime only
@@ -232,7 +204,7 @@ int main() {
     dispatcher.init_permissions(2, {"fibonacci", "prime"});
 
     // ─────────────────────────────────────────
-    //  STEP 7: Register services in registry.
+    //  STEP 8: Register services in registry.
     // ─────────────────────────────────────────
 
     dispatcher.register_service(100, {"factorial"});
@@ -240,7 +212,7 @@ int main() {
     dispatcher.register_service(102, {"prime"});
 
     // ─────────────────────────────────────────
-    //  STEP 8: Start the dispatcher loop.
+    //  STEP 9: Start the dispatcher loop.
     //  This call blocks until all users disconnect.
     // ─────────────────────────────────────────
 
@@ -248,15 +220,13 @@ int main() {
     dispatcher.start();
 
     // ─────────────────────────────────────────
-    //  STEP 9: Wait for all children to exit.
+    //  STEP 10: Wait for all children to exit.
     // ─────────────────────────────────────────
 
     waitpid(pid_fact,  nullptr, 0);
     waitpid(pid_fib,   nullptr, 0);
     waitpid(pid_prime, nullptr, 0);
-    waitpid(pid_u1,    nullptr, 0);
-    waitpid(pid_u2,    nullptr, 0);
-
+    FifoUserChannel::cleanup_fifos(user_ids);
     Logger::log_event("=== Platform shut down cleanly ===");
     Logger::close();
     return 0;
