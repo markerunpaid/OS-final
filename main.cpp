@@ -5,7 +5,7 @@
 //  Responsibilities:
 //    1. Create all pipes before any fork.
 //    2. Fork service processes (one per service).
-//    3. Fork user processes (one per user).
+//    3. Fork user processes (one per user).    //removed
 //    4. In the parent (dispatcher) process:
 //         - Close unused pipe ends.
 //         - Register channels with the Dispatcher.
@@ -149,7 +149,7 @@ int main() {
     //  their own terminals via user_client.
     // ─────────────────────────────────────────
 
-    const std::vector<int> user_ids = {1, 2};
+    const std::vector<int> user_ids = {1, 2,3};
     if (!FifoUserChannel::ensure_fifos(user_ids)) {
         Logger::log_error("Failed to prepare FIFO endpoints for users");
         return 1;

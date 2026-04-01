@@ -16,6 +16,8 @@ void print_usage(const char* program) {
 } // namespace
 
 int main(int argc, char* argv[]) {
+
+    //not using properly, prints usage guide
     if (argc < 2) {
         print_usage(argv[0]);
         return 1;

@@ -81,4 +81,24 @@ test_day3:
 >    storage/logger.cpp scripts/test_day3_pipeline.cpp \
 >    -o test_day3 && ./test_day3
 
-.PHONY: all clean run run_user test_ipc test_day3
+test_day5:
+>$(CXX) $(CXXFLAGS) \
+>    common/utils.cpp common/serializer.cpp common/command.cpp \
+>    graph/graph_manager.cpp auth/permission_manager.cpp registry/service_registry.cpp \
+>    scheduler/scheduler.cpp ipc/pipe_channel.cpp dispatcher/dispatcher.cpp \
+>    services/service_node.cpp services/factorial_service.cpp \
+>    services/fibonacci_service.cpp services/prime_service.cpp \
+>    storage/logger.cpp scripts/test_day5_graph_control.cpp \
+>    -o test_day5 && ./test_day5
+
+test_day5_perm:
+>$(CXX) $(CXXFLAGS) \
+>    common/utils.cpp common/serializer.cpp common/command.cpp \
+>    graph/graph_manager.cpp auth/permission_manager.cpp registry/service_registry.cpp \
+>    scheduler/scheduler.cpp ipc/pipe_channel.cpp dispatcher/dispatcher.cpp \
+>    services/service_node.cpp services/factorial_service.cpp \
+>    services/fibonacci_service.cpp services/prime_service.cpp \
+>    storage/logger.cpp scripts/test_day5_permission_control.cpp \
+>    -o test_day5_perm && ./test_day5_perm
+
+.PHONY: all clean run run_user test_ipc test_day3 test_day5 test_day5_perm

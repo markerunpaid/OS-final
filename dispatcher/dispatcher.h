@@ -114,6 +114,10 @@ public:
     // payload format: "ADD from to" or "REMOVE from to"
     void handle_graph_update(const Message& msg);
 
+    // Called when a user with admin rights sends PERMISSION_UPDATE.
+    // payload format: "ALLOW user_id command" or "DENY user_id command"
+    void handle_permission_update(const Message& msg);
+
     // ── Error handling ───────────────────────
     // Called when a service reports an error.
     void handle_error(const Message& msg);

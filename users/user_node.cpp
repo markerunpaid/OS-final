@@ -24,7 +24,9 @@ void UserNode::start() {
     std::cout << "[User " << user_id << "] Ready. Type commands like: /factorial 5\n";
     if (is_admin)
         std::cout << "[User " << user_id
-                  << "] Admin mode. Graph commands: /graph add 0 101\n";
+                  << "] Admin mode. Graph commands: /graph add 0 101\n"
+                  << "[User " << user_id
+                  << "] Admin mode. Permission commands: /perm allow 2 factorial\n";
 
     while (running) {
         std::cout << "user" << user_id << "> " << std::flush;
@@ -43,7 +45,7 @@ void UserNode::start() {
             break;
         }
 
-        if (Utils::starts_with(line, "/graph")) {
+        if (line == "/graph" || Utils::starts_with(line, "/graph ")) {
             if (!is_admin) {
                 display_message("Error: only admin user can issue /graph updates");
                 continue;
@@ -51,6 +53,14 @@ void UserNode::start() {
 
             std::string update = Utils::trim(line.substr(6));
             send_graph_update(update);
+        } else if (line == "/perm" || Utils::starts_with(line, "/perm ")) {
+            if (!is_admin) {
+                display_message("Error: only admin user can issue /perm updates");
+                continue;
+            }
+
+            std::string update = Utils::trim(line.substr(5));
+            send_permission_update(update);
         } else {
             send_command(line);
         }
@@ -85,6 +95,20 @@ void UserNode::send_graph_update(const std::string& input) {
         std::cout << "[User " << user_id << "] Graph update sent: " << input << "\n";
     } else {
         std::cerr << "[User " << user_id << "] Failed to send graph update\n";
+    }
+}
+
+void UserNode::send_permission_update(const std::string& input) {
+    if (!is_admin) {
+        std::cerr << "[User " << user_id << "] Not authorized for permission updates\n";
+        return;
+    }
+
+    Message msg = make_message(MessageType::PERMISSION_UPDATE, input);
+    if (channel->send_message(msg)) {
+        std::cout << "[User " << user_id << "] Permission update sent: " << input << "\n";
+    } else {
+        std::cerr << "[User " << user_id << "] Failed to send permission update\n";
     }
 }
 

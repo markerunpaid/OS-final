@@ -51,6 +51,7 @@ std::string dispatcher_to_user_path(int user_id) {
     return base_dir() + "/dispatcher_to_user" + std::to_string(user_id) + ".fifo";
 }
 
+//creates 2 fifos each for all the users
 bool ensure_fifos(const std::vector<int>& user_ids) {
     if (!ensure_dir_exists(base_dir())) {
         std::cerr << "[FIFO] Failed to create base directory: " << base_dir() << "\n";
@@ -73,7 +74,7 @@ bool ensure_fifos(const std::vector<int>& user_ids) {
 
 void cleanup_fifos(const std::vector<int>& user_ids) {
     for (int user_id : user_ids) {
-        unlink(user_to_dispatcher_path(user_id).c_str());
+        unlink(user_to_dispatcher_path(user_id).c_str());   //this is file name of the fifo, it unlinks that
         unlink(dispatcher_to_user_path(user_id).c_str());
     }
 }

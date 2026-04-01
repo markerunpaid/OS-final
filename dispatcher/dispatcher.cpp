@@ -198,6 +198,9 @@ void Dispatcher::receive_message(const Message& msg) {
         case MessageType::GRAPH_UPDATE:
             handle_graph_update(msg);
             break;
+        case MessageType::PERMISSION_UPDATE:
+            handle_permission_update(msg);
+            break;
         case MessageType::HEARTBEAT:    //only for services (whether a service is alive or not)
             registry.set_alive(msg.from_id, true);
             break;
@@ -415,6 +418,66 @@ void Dispatcher::handle_graph_update(const Message& msg) {
     if (it != user_channels.end() && it->second != nullptr) {
         it->second->send_message(reply);
     }
+}
+
+void Dispatcher::handle_permission_update(const Message& msg) {
+    if (msg.from_id != 1) {
+        send_error_to_user(msg.from_id, "Only admin can update permissions");
+        return;
+    }
+
+    std::istringstream iss(msg.payload);
+    std::string action;
+    int target_user_id = 0;
+    std::string command;
+    if (!(iss >> action >> target_user_id >> command)) {
+        send_error_to_user(msg.from_id, "Malformed permission update payload");
+        return;
+    }
+
+    action = Utils::to_lower(action);
+    command = Utils::to_lower(command);
+
+    if (target_user_id <= 0) {
+        send_error_to_user(msg.from_id, "Invalid target user id");
+        return;
+    }
+
+    if (registry.find_service_for_command(command) == -1) {
+        send_error_to_user(msg.from_id, "Unknown command for permission update: " + command);
+        return;
+    }
+
+    std::string action_label;
+    if (action == "allow") {
+        permissions.allow(target_user_id, command);
+        action_label = "ALLOW";
+    } else if (action == "deny") {
+        permissions.deny(target_user_id, command);
+        action_label = "DENY";
+    } else {
+        send_error_to_user(msg.from_id, "Unknown permission action: " + action);
+        return;
+    }
+
+    Message reply;
+    reply.message_id = Utils::next_id();
+    reply.from_id = NodeID::DISPATCHER;
+    reply.to_id = msg.from_id;
+    reply.type = MessageType::CONTROL;
+    reply.payload = "PERM " + action_label + " " + std::to_string(target_user_id)
+                  + " " + command + " OK";
+    reply.timestamp = Utils::now_ms();
+
+    auto it = user_channels.find(msg.from_id);
+    if (it != user_channels.end() && it->second != nullptr && it->second->is_open()) {
+        it->second->send_message(reply);
+    }
+
+    Logger::log_event("Permission update: admin user=" + std::to_string(msg.from_id)
+                      + " action=" + action_label
+                      + " target_user=" + std::to_string(target_user_id)
+                      + " cmd=" + command);
 }
 
 // ── Error / failure handling ─────────────────

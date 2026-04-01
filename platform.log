@@ -1,39 +1,78 @@
-[2026-03-31 15:08:28.467] [EVENT] Logger initialized
-[2026-03-31 15:08:28.469] [EVENT] === IPC Execution Platform starting ===
-[2026-03-31 15:08:47.403] [EVENT] All processes forked. Dispatcher entering main loop.
-[2026-03-31 15:08:54.199] [AUTH] user=1 cmd=factorial ALLOWED
-[2026-03-31 15:08:54.202] [TASK] task_id=1 user=1 svc=100 cmd=factorial status=QUEUED
-[2026-03-31 15:08:54.217] [TASK] task_id=1 user=1 svc=100 cmd=factorial status=DISPATCHED
-[2026-03-31 15:08:54.229] [EVENT] Task 1 completed by service 100
-[2026-03-31 15:09:07.323] [AUTH] user=2 cmd=prime ALLOWED
-[2026-03-31 15:09:07.325] [TASK] task_id=4 user=2 svc=102 cmd=prime status=QUEUED
-[2026-03-31 15:09:07.340] [TASK] task_id=4 user=2 svc=102 cmd=prime status=DISPATCHED
-[2026-03-31 15:09:07.387] [EVENT] Task 4 completed by service 102
-[2026-03-31 15:09:35.228] [AUTH] user=1 cmd=prime ALLOWED
-[2026-03-31 15:09:35.231] [TASK] task_id=7 user=1 svc=102 cmd=prime status=QUEUED
-[2026-03-31 15:09:35.247] [TASK] task_id=7 user=1 svc=102 cmd=prime status=DISPATCHED
-[2026-03-31 15:09:35.287] [ERROR] user=1 task=7 prime argument must be an integer
-[2026-03-31 15:09:35.289] [ERROR] Service 102 failed task 7: prime argument must be an integer
-[2026-03-31 15:09:51.306] [AUTH] user=1 cmd=prime ALLOWED
-[2026-03-31 15:09:51.308] [TASK] task_id=10 user=1 svc=102 cmd=prime status=QUEUED
-[2026-03-31 15:09:51.325] [TASK] task_id=10 user=1 svc=102 cmd=prime status=DISPATCHED
-[2026-03-31 15:09:51.340] [EVENT] Task 10 completed by service 102
-[2026-03-31 15:10:03.004] [AUTH] user=2 cmd=fibonacci ALLOWED
-[2026-03-31 15:10:03.007] [TASK] task_id=13 user=2 svc=101 cmd=fibonacci status=QUEUED
-[2026-03-31 15:10:03.023] [TASK] task_id=13 user=2 svc=101 cmd=fibonacci status=DISPATCHED
-[2026-03-31 15:10:03.037] [EVENT] Task 13 completed by service 101
-[2026-03-31 15:12:07.810] [AUTH] user=2 cmd=factorial DENIED
-[2026-03-31 15:12:07.813] [ERROR] user=2 Permission denied: factorial
-[2026-03-31 15:12:08.866] [AUTH] user=1 cmd=factorial ALLOWED
-[2026-03-31 15:12:08.869] [TASK] task_id=17 user=1 svc=100 cmd=factorial status=QUEUED
-[2026-03-31 15:12:08.885] [TASK] task_id=17 user=1 svc=100 cmd=factorial status=DISPATCHED
-[2026-03-31 15:12:08.899] [EVENT] Task 17 completed by service 100
-[2026-03-31 15:12:28.763] [AUTH] user=1 cmd=factorial ALLOWED
-[2026-03-31 15:12:28.766] [TASK] task_id=20 user=1 svc=100 cmd=factorial status=QUEUED
-[2026-03-31 15:12:28.783] [TASK] task_id=20 user=1 svc=100 cmd=factorial status=DISPATCHED
-[2026-03-31 15:12:28.796] [EVENT] Task 20 completed by service 100
-[2026-03-31 15:13:18.601] [GRAPH] ADD edge 2->100
-[2026-03-31 15:13:27.410] [AUTH] user=2 cmd=factorial DENIED
-[2026-03-31 15:13:27.414] [ERROR] user=2 Permission denied: factorial
-[2026-03-31 15:15:41.302] [EVENT] User 2 disconnected
-[2026-03-31 15:15:45.753] [EVENT] User 1 disconnected
+[2026-04-01 20:14:55.041] [EVENT] Logger initialized
+[2026-04-01 20:14:55.044] [EVENT] === IPC Execution Platform starting ===
+[2026-04-01 20:15:24.830] [EVENT] All processes forked. Dispatcher entering main loop.
+[2026-04-01 20:15:34.664] [AUTH] user=3 cmd=factorial DENIED
+[2026-04-01 20:15:34.666] [ERROR] user=3 No graph edge from user
+[2026-04-01 20:16:22.213] [GRAPH] ADD edge 3->100
+[2026-04-01 20:16:29.343] [AUTH] user=3 cmd=factorial DENIED
+[2026-04-01 20:16:29.345] [ERROR] user=3 No graph edge from user
+[2026-04-01 20:16:54.667] [GRAPH] ADD edge 3->0
+[2026-04-01 20:17:00.427] [AUTH] user=3 cmd=factorial DENIED
+[2026-04-01 20:17:00.430] [ERROR] user=3 Permission denied: factorial
+[2026-04-01 20:17:24.419] [ERROR] user=1 Unknown command for permission update: 100
+[2026-04-01 20:18:10.055] [EVENT] Permission update: admin user=1 action=ALLOW target_user=3 cmd=factorial
+[2026-04-01 20:18:18.489] [AUTH] user=3 cmd=factorial ALLOWED
+[2026-04-01 20:18:18.496] [TASK] task_id=8 user=3 svc=100 cmd=factorial status=QUEUED
+[2026-04-01 20:18:18.512] [TASK] task_id=8 user=3 svc=100 cmd=factorial status=DISPATCHED
+[2026-04-01 20:18:18.526] [EVENT] Task 8 completed by service 100
+[2026-04-01 20:18:36.341] [AUTH] user=3 cmd=fibonacci DENIED
+[2026-04-01 20:18:36.343] [ERROR] user=3 Permission denied: fibonacci
+[2026-04-01 20:18:56.592] [EVENT] Permission update: admin user=1 action=ALLOW target_user=3 cmd=fibonacci
+[2026-04-01 20:19:00.566] [AUTH] user=3 cmd=fibonacci ALLOWED
+[2026-04-01 20:19:00.568] [TASK] task_id=13 user=3 svc=101 cmd=fibonacci status=QUEUED
+[2026-04-01 20:19:00.586] [TASK] task_id=13 user=3 svc=101 cmd=fibonacci status=DISPATCHED
+[2026-04-01 20:19:00.601] [EVENT] Task 13 completed by service 101
+[2026-04-01 20:20:21.210] [AUTH] user=2 cmd=prime ALLOWED
+[2026-04-01 20:20:21.213] [TASK] task_id=16 user=2 svc=102 cmd=prime status=QUEUED
+[2026-04-01 20:20:21.231] [TASK] task_id=16 user=2 svc=102 cmd=prime status=DISPATCHED
+[2026-04-01 20:20:21.246] [EVENT] Task 16 completed by service 102
+[2026-04-01 20:21:06.749] [AUTH] user=2 cmd=prime ALLOWED
+[2026-04-01 20:21:06.752] [TASK] task_id=19 user=2 svc=102 cmd=prime status=QUEUED
+[2026-04-01 20:21:06.769] [TASK] task_id=19 user=2 svc=102 cmd=prime status=DISPATCHED
+[2026-04-01 20:21:06.784] [EVENT] Task 19 completed by service 102
+[2026-04-01 20:21:23.194] [AUTH] user=2 cmd=prime ALLOWED
+[2026-04-01 20:21:23.196] [TASK] task_id=22 user=2 svc=102 cmd=prime status=QUEUED
+[2026-04-01 20:21:23.211] [TASK] task_id=22 user=2 svc=102 cmd=prime status=DISPATCHED
+[2026-04-01 20:21:23.239] [ERROR] user=2 task=22 prime argument out of range
+[2026-04-01 20:21:23.241] [ERROR] Service 102 failed task 22: prime argument out of range
+[2026-04-01 20:21:38.644] [AUTH] user=2 cmd=prime ALLOWED
+[2026-04-01 20:21:38.647] [TASK] task_id=25 user=2 svc=102 cmd=prime status=QUEUED
+[2026-04-01 20:21:38.665] [TASK] task_id=25 user=2 svc=102 cmd=prime status=DISPATCHED
+[2026-04-01 20:21:38.679] [EVENT] Task 25 completed by service 102
+[2026-04-01 20:21:50.347] [AUTH] user=2 cmd=prime ALLOWED
+[2026-04-01 20:21:50.350] [TASK] task_id=28 user=2 svc=102 cmd=prime status=QUEUED
+[2026-04-01 20:21:50.367] [TASK] task_id=28 user=2 svc=102 cmd=prime status=DISPATCHED
+[2026-04-01 20:21:50.381] [ERROR] user=2 task=28 prime argument out of range
+[2026-04-01 20:21:50.395] [ERROR] Service 102 failed task 28: prime argument out of range
+[2026-04-01 20:21:58.286] [EVENT] User 2 disconnected
+[2026-04-01 20:22:03.575] [EVENT] User 1 disconnected
+[2026-04-01 20:22:11.500] [AUTH] user=3 cmd= DENIED
+[2026-04-01 20:22:11.502] [ERROR] user=3 Malformed command: maa ka bhoda aaaaaaaa
+[2026-04-01 20:22:13.334] [EVENT] User 3 disconnected
+[2026-04-01 20:23:03.736] [EVENT] Logger initialized
+[2026-04-01 20:23:03.738] [EVENT] === IPC Execution Platform starting ===
+[2026-04-01 20:23:31.716] [EVENT] Logger initialized
+[2026-04-01 20:23:31.717] [EVENT] === IPC Execution Platform starting ===
+[2026-04-01 20:24:09.942] [EVENT] All processes forked. Dispatcher entering main loop.
+[2026-04-01 20:24:17.300] [AUTH] user=1 cmd= DENIED
+[2026-04-01 20:24:17.302] [ERROR] user=1 Malformed command: ./factorial 5
+[2026-04-01 20:24:24.644] [AUTH] user=1 cmd=factorial ALLOWED
+[2026-04-01 20:24:24.646] [TASK] task_id=2 user=1 svc=100 cmd=factorial status=QUEUED
+[2026-04-01 20:24:24.661] [TASK] task_id=2 user=1 svc=100 cmd=factorial status=DISPATCHED
+[2026-04-01 20:24:24.675] [EVENT] Task 2 completed by service 100
+[2026-04-01 20:24:29.917] [AUTH] user=2 cmd=factorial DENIED
+[2026-04-01 20:24:29.920] [ERROR] user=2 Permission denied: factorial
+[2026-04-01 20:24:45.292] [EVENT] Permission update: admin user=1 action=ALLOW target_user=2 cmd=factorial
+[2026-04-01 20:24:52.401] [AUTH] user=2 cmd=factorial ALLOWED
+[2026-04-01 20:24:52.404] [TASK] task_id=7 user=2 svc=100 cmd=factorial status=QUEUED
+[2026-04-01 20:24:52.420] [TASK] task_id=7 user=2 svc=100 cmd=factorial status=DISPATCHED
+[2026-04-01 20:24:52.434] [EVENT] Task 7 completed by service 100
+[2026-04-01 20:27:48.971] [AUTH] user=3 cmd=factorial DENIED
+[2026-04-01 20:27:48.973] [ERROR] user=3 No graph edge from user
+[2026-04-01 20:27:51.581] [EVENT] User 3 disconnected
+[2026-04-01 20:27:55.154] [AUTH] user=2 cmd=factorial ALLOWED
+[2026-04-01 20:27:55.156] [TASK] task_id=11 user=2 svc=100 cmd=factorial status=QUEUED
+[2026-04-01 20:27:55.172] [TASK] task_id=11 user=2 svc=100 cmd=factorial status=DISPATCHED
+[2026-04-01 20:27:55.185] [EVENT] Task 11 completed by service 100
+[2026-04-01 20:27:59.385] [EVENT] User 2 disconnected
+[2026-04-01 20:28:02.396] [EVENT] User 1 disconnected
