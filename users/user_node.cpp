@@ -9,14 +9,13 @@ UserNode::UserNode(int id, PipeChannel* ch, bool admin)
 
 Message UserNode::make_message(MessageType type,
                                const std::string& payload) const {
-    // TODO: fill Message fields:
-    //   message_id = Utils::next_id()
-    //   from_id    = user_id
-    //   to_id      = NodeID::DISPATCHER (0)
-    //   type       = type
-    //   payload    = payload
-    //   timestamp  = Utils::now_ms()
     Message msg;
+    msg.message_id = Utils::next_id();
+    msg.from_id = user_id;
+    msg.to_id = NodeID::DISPATCHER; //this variable comes from NodeID class (defined in message.h)
+    msg.type = type;
+    msg.payload = payload;
+    msg.timestamp = Utils::now_ms();
     return msg;
 }
 
@@ -25,51 +24,120 @@ void UserNode::start() {
     std::cout << "[User " << user_id << "] Ready. Type commands like: /factorial 5\n";
     if (is_admin)
         std::cout << "[User " << user_id
-                  << "] Admin mode. Graph commands: /graph add 0 101\n";
+                  << "] Admin mode. Graph commands: /graph add 0 101\n"
+                  << "[User " << user_id
+                  << "] Admin mode. Permission commands: /perm allow 2 factorial\n";
 
-    // TODO: event loop —
-    //   while (running) {
-    //     Print a prompt: "user1> "
-    //     Read a line from std::cin into `line`.
-    //     If cin fails (EOF), break.
-    //     Trim line.
-    //     If line starts with "/graph" and is_admin:
-    //       send_graph_update(line.substr(7))
-    //     Else:
-    //       send_command(line)
-    //     receive_response()
-    //   }
+    while (running) {
+        std::cout << "user" << user_id << "> " << std::flush;
+
+        std::string line;
+        if (!std::getline(std::cin, line)) {
+            break;
+        }
+
+        line = Utils::trim(line);
+        if (line.empty()) {
+            continue;
+        }
+
+        if (line == "/exit" || line == "exit") {
+            break;
+        }
+
+        if (line == "/graph" || Utils::starts_with(line, "/graph ")) {
+            if (!is_admin) {
+                display_message("Error: only admin user can issue /graph updates");
+                continue;
+            }
+
+            std::string update = Utils::trim(line.substr(6));
+            send_graph_update(update);
+        } else if (line == "/perm" || Utils::starts_with(line, "/perm ")) {
+            if (!is_admin) {
+                display_message("Error: only admin user can issue /perm updates");
+                continue;
+            }
+
+            std::string update = Utils::trim(line.substr(5));
+            send_permission_update(update);
+        } else {
+            send_command(line);
+        }
+
+        if (!receive_response()) {  //this blocks until the user receives response from the dispatcher, breks if channel closes
+            break;
+        }
+
+        //we exit only in case of (/exit, EOF, channel close)
+    }
+
+    running = false;
 }
 
 void UserNode::send_command(const std::string& input) {
-    // TODO:
-    // 1. Message msg = make_message(MessageType::COMMAND, input)
-    // 2. channel->send_message(msg)
-    // 3. Print: "[User X] Sent: <input>"
+    Message msg = make_message(MessageType::COMMAND, input);
+    if (channel->send_message(msg)) {
+        std::cout << "[User " << user_id << "] Sent: " << input << "\n";
+    } else {
+        std::cerr << "[User " << user_id << "] Failed to send command\n";
+    }
 }
 
 void UserNode::send_graph_update(const std::string& input) {
-    // TODO:
-    // Only send if is_admin is true.
-    // 1. Message msg = make_message(MessageType::GRAPH_UPDATE, input)
-    // 2. channel->send_message(msg)
-    // 3. Print: "[User X] Graph update sent: <input>"
+    if (!is_admin) {
+        std::cerr << "[User " << user_id << "] Not authorized for graph updates\n";
+        return;
+    }
+
+    Message msg = make_message(MessageType::GRAPH_UPDATE, input);
+    if (channel->send_message(msg)) {
+        std::cout << "[User " << user_id << "] Graph update sent: " << input << "\n";
+    } else {
+        std::cerr << "[User " << user_id << "] Failed to send graph update\n";
+    }
+}
+
+void UserNode::send_permission_update(const std::string& input) {
+    if (!is_admin) {
+        std::cerr << "[User " << user_id << "] Not authorized for permission updates\n";
+        return;
+    }
+
+    Message msg = make_message(MessageType::PERMISSION_UPDATE, input);
+    if (channel->send_message(msg)) {
+        std::cout << "[User " << user_id << "] Permission update sent: " << input << "\n";
+    } else {
+        std::cerr << "[User " << user_id << "] Failed to send permission update\n";
+    }
 }
 
 bool UserNode::receive_response() {
-    // TODO:
-    // 1. Message msg; channel->receive_message(msg)
-    // 2. Return false if channel is closed.
-    // 3. display_message(msg.payload)
-    // 4. Return true.
-    return false;
+    Message msg;
+    if (!channel->receive_message(msg)) {
+        std::cerr << "[User " << user_id << "] Dispatcher channel closed\n";
+        return false;
+    }
+
+    switch (msg.type) {
+        case MessageType::RESULT:
+            display_message("Result: " + msg.payload);
+            break;
+        case MessageType::ERROR:
+            display_message("Error: " + msg.payload);
+            break;
+        case MessageType::CONTROL:
+            display_message("Control: " + msg.payload);
+            break;
+        default:
+            display_message(msg.payload);
+            break;
+    }
+
+    return true;
 }
 
 void UserNode::display_message(const std::string& msg) {
-    // TODO: print in a clear format, e.g.:
-    //   ">>> Result: 120"   for a RESULT
-    //   ">>> Error: Permission denied" for an ERROR
-    // You may want to pass the full Message in and switch on type.
     std::cout << ">>> " << msg << "\n";
 }
 

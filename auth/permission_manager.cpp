@@ -2,35 +2,61 @@
 #include <iostream>
 
 void PermissionManager::allow(int user_id, const std::string& command) {
-    // TODO: insert command into permissions[user_id]
+    permissions[user_id].insert(command);
 }
 
 void PermissionManager::deny(int user_id, const std::string& command) {
-    // TODO: erase command from permissions[user_id]
-    // If the set becomes empty, erase the key too
+    auto it = permissions.find(user_id);
+    if (it == permissions.end()) {
+        return;
+    }
+
+    it->second.erase(command);
+    if (it->second.empty()) {
+        permissions.erase(it);
+    }
 }
 
 void PermissionManager::allow_many(int user_id,
                                    const std::vector<std::string>& commands) {
-    // TODO: call allow() for each command in the vector
+    for (const auto& command : commands) {
+        allow(user_id, command);
+    }
 }
 
 void PermissionManager::clear_user(int user_id) {
-    // TODO: erase permissions[user_id]
+    permissions.erase(user_id);
 }
 
 bool PermissionManager::can_execute(int user_id,
                                     const std::string& command) const {
-    // TODO: return true if permissions[user_id] contains command
-    return false;
+    auto it = permissions.find(user_id);
+    if (it == permissions.end()) {
+        return false;
+    }
+    return it->second.count(command) > 0;
 }
 
 std::unordered_set<std::string>
 PermissionManager::get_permissions(int user_id) const {
-    // TODO: return permissions[user_id] if exists, else empty set
-    return {};
+    auto it = permissions.find(user_id);
+    if (it == permissions.end()) {
+        return {};
+    }
+    return it->second;
 }
 
 void PermissionManager::print_all() const {
-    // TODO: print each user and their allowed commands for debugging
+    for (const auto& [user_id, commands] : permissions) {
+        std::cout << "user " << user_id << ": ";
+        bool first = true;
+        for (const auto& command : commands) {
+            if (!first) {
+                std::cout << ", ";
+            }
+            std::cout << command;
+            first = false;
+        }
+        std::cout << '\n';
+    }
 }

@@ -3,28 +3,59 @@
 #include <fstream>
 #include <ctime>
 #include <chrono>
+#include <iomanip>
+#include <sstream>
 
 std::string Logger::log_file_path = "";
 
 void Logger::set_log_file(const std::string& filename) {
-    // TODO: store filename in log_file_path.
-    // Optionally open and write a header line to confirm the file is writable.
+    log_file_path = filename;
+
+    if (log_file_path.empty()) {
+        return;
+    }
+
+    std::ofstream ofs(log_file_path, std::ios::app);
+    if (!ofs.is_open()) {
+        std::cerr << "[LOGGER] Failed to open log file: " << log_file_path << "\n";
+        return;
+    }
+    ofs << timestamp() << " [EVENT] Logger initialized" << "\n";
 }
 
 std::string Logger::timestamp() {
-    // TODO: return a string like "[2024-04-02 14:05:01.342]"
-    // Hint: use std::chrono::system_clock + std::localtime + strftime,
-    //       then append milliseconds manually.
-    return "[0000-00-00 00:00:00.000]";
+    const auto now = std::chrono::system_clock::now();
+    const std::time_t now_c = std::chrono::system_clock::to_time_t(now);
+    const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+                    now.time_since_epoch()) % 1000;
+
+    std::tm local_tm{};
+#if defined(_WIN32)
+    localtime_s(&local_tm, &now_c);
+#else
+    local_tm = *std::localtime(&now_c);
+#endif
+
+    std::ostringstream oss;
+    oss << "[" << std::put_time(&local_tm, "%Y-%m-%d %H:%M:%S")
+        << "." << std::setw(3) << std::setfill('0') << ms.count() << "]";
+    return oss.str();
 }
 
 void Logger::write(const std::string& level, const std::string& msg) {
-    // TODO:
-    // 1. Build line: timestamp() + " [" + level + "] " + msg + "\n"
-    // 2. Print to std::cout.
-    // 3. If log_file_path is not empty, append to the file.
-    //    Open in append mode (std::ios::app) each time OR
-    //    keep a static std::ofstream open after set_log_file().
+    const std::string line = timestamp() + " [" + level + "] " + msg;
+    std::cout << line << "\n";
+
+    if (log_file_path.empty()) {
+        return;
+    }
+
+    std::ofstream ofs(log_file_path, std::ios::app);
+    if (ofs.is_open()) {
+        ofs << line << "\n";
+    } else {
+        std::cerr << "[LOGGER] Failed to append to log file: " << log_file_path << "\n";
+    }
 }
 
 void Logger::log_event(const std::string& msg) {
@@ -36,20 +67,24 @@ void Logger::log_error(const std::string& msg) {
 }
 
 void Logger::log_task(const Task& task, const std::string& status_label) {
-    // TODO: build a message like:
-    // "task_id=7 user=1 svc=100 cmd=factorial status=QUEUED"
-    // then call write("TASK ", message)
+    const std::string msg = "task_id=" + std::to_string(task.task_id)
+                          + " user=" + std::to_string(task.sender_user_id)
+                          + " svc=" + std::to_string(task.target_service_id)
+                          + " cmd=" + task.command_name
+                          + " status=" + status_label;
+    write("TASK", msg);
 }
 
 void Logger::log_graph(const std::string& action, int from, int to) {
-    // TODO: e.g. write("GRAPH", "ADD edge 0->100") or "REMOVE edge 0->101"
+    write("GRAPH", action + " edge " + std::to_string(from) + "->" + std::to_string(to));
 }
 
 void Logger::log_auth(int user_id, const std::string& command, bool allowed) {
-    // TODO: e.g. write("AUTH ", "user=1 cmd=factorial ALLOWED")
-    //       or   write("AUTH ", "user=2 cmd=factorial DENIED")
+    write("AUTH", "user=" + std::to_string(user_id)
+                 + " cmd=" + command
+                 + " " + (allowed ? "ALLOWED" : "DENIED"));
 }
 
 void Logger::close() {
-    // TODO: if a static ofstream is kept open, flush and close it here.
+    // File streams are opened per write in append mode, so nothing to close.
 }

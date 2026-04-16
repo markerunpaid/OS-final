@@ -13,6 +13,7 @@ enum class MessageType {
     ERROR,          // Error from any node
     CONTROL,        // System-level control (shutdown, status, etc.)
     GRAPH_UPDATE,   // Add/remove edge request
+    PERMISSION_UPDATE, // Admin allow/deny command permissions for a user
     HEARTBEAT       // Liveness ping
 };
 

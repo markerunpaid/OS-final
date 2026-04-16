@@ -50,6 +50,10 @@ public:
     // input format: "add 0 101" or "remove 0 102"
     void send_graph_update(const std::string& input);
 
+    // Send a PERMISSION_UPDATE message (admin only).
+    // input format: "allow 2 factorial" or "deny 2 prime"
+    void send_permission_update(const std::string& input);
+
     // ── Incoming ─────────────────────────────
     // Block until a message arrives from the dispatcher.
     // Returns false if the channel closes.

@@ -140,12 +140,34 @@ or `/graph remove X Y`.
 # Build everything
 make
 
-# Run the platform (spawns all processes)
+# Run platform (dispatcher + services)
 ./platform
+
+# In separate terminals, run users independently:
+./user_client 1 --admin
+./user_client 2
 
 # Phase 1 smoke test (build this FIRST on Day 1)
 make test_ipc
 ```
+
+### Multi-Terminal Launch (Recommended)
+
+Use three terminals so each user has isolated stdin:
+
+```bash
+# Terminal A
+./platform
+
+# Terminal B
+./user_client 1 --admin
+
+# Terminal C
+./user_client 2
+```
+
+This avoids shared-stdin behavior and ensures `/exit` only exits the user
+terminal where it is typed.
 
 ---
 

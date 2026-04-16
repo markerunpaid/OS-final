@@ -22,7 +22,7 @@
 #include "../registry/service_registry.h"
 #include "../scheduler/scheduler.h"
 #include "../ipc/pipe_channel.h"
-#include "../common/command.h"
+#include "../common/command.h"  //parsing
 #include "../common/task.h"
 #include "../common/message.h"
 #include "../storage/logger.h"
@@ -37,11 +37,11 @@ private:
 
     // ── IPC channels ─────────────────────────
     // One channel per user process.
-    // Key: user_id, Value: channel to that user.
+    // Key: user_id, Value: channel to that user.   (user & dispatcher)
     std::unordered_map<int, PipeChannel*> user_channels;
 
     // One channel per service process.
-    // Key: service_id, Value: channel to that service.
+    // Key: service_id, Value: channel to that service. (service & dispatcher)
     std::unordered_map<int, PipeChannel*> service_channels;
 
     // ── Internal helpers ─────────────────────
@@ -96,8 +96,10 @@ public:
     void submit_task(const Task& task);
 
     // Step 6: pop from scheduler and send to service.
-    // Call in a loop — dispatches ONE task per call.
-    void dispatch_next_task(int service_id);
+    // With per-service queues, automatically picks a service that has pending tasks
+    // and sends it the next task. Returns true if a task was dispatched, false if
+    // no service has pending work.
+    bool dispatch_next_task();
 
     // ── Result handling ──────────────────────
     // Called when a service sends back a RESULT message.
@@ -111,6 +113,10 @@ public:
     // Called when a user with admin rights sends GRAPH_UPDATE.
     // payload format: "ADD from to" or "REMOVE from to"
     void handle_graph_update(const Message& msg);
+
+    // Called when a user with admin rights sends PERMISSION_UPDATE.
+    // payload format: "ALLOW user_id command" or "DENY user_id command"
+    void handle_permission_update(const Message& msg);
 
     // ── Error handling ───────────────────────
     // Called when a service reports an error.
