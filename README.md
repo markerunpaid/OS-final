@@ -303,12 +303,3 @@ This shows in 60 seconds: process isolation, IPC routing, permission enforcement
 dynamic graph reconfiguration, and service independence.
 
 ---
-
-## Viva Description
-
-> "A multi-process execution platform where users submit commands to a central
-> dispatcher process, which validates permissions against a policy layer, checks
-> a live communication graph before every routing decision, enqueues work through
-> a scheduler, sends serialized Task messages to isolated service processes via
-> UNIX pipes, and routes results back to the originating user — with the
-> communication graph reconfigurable at runtime without restarting any process."
